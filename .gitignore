@@ -1,0 +1,6 @@
+node_modules/
+actions_log.jsonl
+coverage/
+*.log
+CLAUDE.md
+.claude/
