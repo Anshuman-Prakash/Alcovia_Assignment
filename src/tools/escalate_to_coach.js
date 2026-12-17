@@ -31,9 +31,9 @@ module.exports = {
       },
       summary: {
         type: 'string',
-        minLength: 10,
+        minLength: 3,
         maxLength: 2000,
-        description: 'What the user needs, in 1-3 factual sentences (10-2000 characters).',
+        description: 'What the user needs, in 1-3 factual sentences (3-2000 characters).',
       },
     },
     required: ['reason', 'summary'],

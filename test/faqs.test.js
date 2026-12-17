@@ -19,6 +19,10 @@ describe('search_faqs', () => {
     ['what happens if my son misses a session', 'F005'],
     ['is there a sibling discount', 'F015'],
     ['whatsapp support hours', 'F022'],
+    ['What is Alcovia?', 'F001'],
+    ['how many times can I reschedule in a month', 'F017'],
+    ['How often will I get a progress report?', 'F007'],
+    ['Will you help with college applications?', 'F024'],
   ])('"%s" -> %s first', async (query, expected) => {
     expect((await search(query))[0]).toBe(expected);
   });

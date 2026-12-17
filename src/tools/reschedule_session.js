@@ -56,8 +56,8 @@ module.exports = {
     `Rules (it is now ${NOW_ISO}): only sessions with status "scheduled" that have not started can be moved; ` +
     `the current start must be at least ${MIN_NOTICE_HOURS} hours away; the new time must be at least ` +
     `${MIN_NOTICE_HOURS} hours from now and within ${MAX_DAYS_AHEAD} days, between 08:00 and 21:00 India time, ` +
-    'not during the winter break (30 Dec to 3 Jan), and must not clash with another session of the student or ' +
-    `the mentor; at most ${MAX_RESCHEDULES_PER_MONTH} reschedules per student per calendar month; students whose ` +
+    'not during the winter break (30 Dec to 3 Jan), and must not clash with another of the student\'s sessions; ' +
+    `at most ${MAX_RESCHEDULES_PER_MONTH} reschedules per student per calendar month; students whose ` +
     'programme is paused cannot reschedule. Returns the updated session. ' +
     'Errors: invalid_request explains which rule failed (tell the user, do not retry blindly); ' +
     'needs_clarification means you must ask the user for an exact date and time; forbidden means the user may ' +
@@ -132,16 +132,11 @@ module.exports = {
       fail('invalid_request', 'Sessions must start at or after 08:00 and end by 21:00 India time (+05:30).');
     }
     for (const other of sessions.values()) {
-      if (other === session || other.status !== 'scheduled') continue;
-      const sameStudent = other.student_id === session.student_id;
-      const sameMentor = other.mentor_id && other.mentor_id === session.mentor_id;
-      if ((sameStudent || sameMentor) && overlaps(newStart, session.duration_min, other.start_ms, other.duration_min)) {
-        fail(
-          'invalid_request',
-          sameStudent
-            ? `The new time clashes with another of ${student.name}'s sessions at ${formatIST(other.start_ms)}.`
-            : 'The mentor already has another session at that time. Pick a different time.'
-        );
+      // Only the student's own calendar is checked. We have no mentor availability data, so mentor
+      // clashes are left to the team rather than refusing times that may well be fine.
+      if (other === session || other.status !== 'scheduled' || other.student_id !== session.student_id) continue;
+      if (overlaps(newStart, session.duration_min, other.start_ms, other.duration_min)) {
+        fail('invalid_request', `The new time clashes with another of ${student.name}'s sessions at ${formatIST(other.start_ms)}.`);
       }
     }
 

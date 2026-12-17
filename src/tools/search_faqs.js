@@ -69,7 +69,9 @@ function score(queryGroups, faq) {
     }
   }
   const relevant = questionHits > 0 && matched / queryGroups.length >= 0.5;
-  return relevant ? points : 0;
+  // Tie-break: among equal matches, prefer the more focused question (fewer words the query did not ask about).
+  // 0.05 per word can never outweigh a real match (worth 1 or 2 points).
+  return relevant ? points - 0.05 * inQuestion.size : 0;
 }
 
 module.exports = {

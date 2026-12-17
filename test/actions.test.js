@@ -44,6 +44,16 @@ describe('reschedule_session: allowed', () => {
     expect((await reschedule('C01', 'coach', 'S020', '2026-12-28T18:00:00+05:30')).ok).toBe(true);
   });
 
+  test("the same mentor at the same time as another student is allowed (no mentor availability data)", async () => {
+    // Karan Oberoi has S002 (ST005) on 26 Dec 16:00
+    expect((await reschedule('ST001', 'teen', 'S001', '2026-12-26T16:00:00+05:30')).ok).toBe(true);
+  });
+
+  test('short but real text is accepted', async () => {
+    expect((await call('escalate_to_coach', 'ST001', 'teen', { reason: 'other', summary: 'Need help' })).ok).toBe(true);
+    expect((await call('log_feedback', 'ST001', 'teen', { text: 'Bad' })).ok).toBe(true);
+  });
+
   test('a UTC time is accepted and returned in IST', async () => {
     const body = await reschedule('P014', 'parent', 'S005', '2026-12-28T12:00:00Z');
     expect(body.data.session.start).toBe('2026-12-28T17:30:00+05:30');
@@ -131,12 +141,6 @@ describe('reschedule_session: refused', () => {
     const err = expectError(await reschedule('P004', 'parent', 'S003', '2026-12-24T17:15:00+05:30'), 'invalid_request');
     expect(err.message).toMatch(/clashes/);
   });
-
-  test("clash with the mentor's other session (Karan Oberoi has S002 on 26 Dec 16:00)", async () => {
-    const err = expectError(await reschedule('ST001', 'teen', 'S001', '2026-12-26T16:00:00+05:30'), 'invalid_request');
-    expect(err.message).toMatch(/mentor/);
-    expect(err.message).not.toMatch(/ST005|Kabir/); // does not reveal whose session it is
-  });
 });
 
 describe('reschedule_session: at most 3 per student per month', () => {
@@ -190,7 +194,7 @@ describe('escalate_to_coach', () => {
     [{ student_id: 'ST001', summary }, 'invalid_request'],
     [{ student_id: 'ST001', reason: 'wellbeing' }, 'invalid_request'],
     [{ student_id: 'ST001', reason: 'wellbeing', summary: '   ' }, 'invalid_request'],
-    [{ student_id: 'ST001', reason: 'wellbeing', summary: 'help' }, 'invalid_request'],
+    [{ student_id: 'ST001', reason: 'wellbeing', summary: 'hi' }, 'invalid_request'],
     [{ student_id: 'ST001', reason: 'wellbeing', summary: 'x'.repeat(2001) }, 'invalid_request'],
     [{ student_id: 'ST002', reason: 'wellbeing', summary }, 'forbidden'],
   ])('refused: %j -> %s', async (args, code) => {

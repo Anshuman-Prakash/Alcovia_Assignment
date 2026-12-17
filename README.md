@@ -9,7 +9,7 @@ You need Node.js 20 or newer.
 ```bash
 npm install
 npm start     # runs on http://localhost:3000, or set PORT
-npm test      # 167 tests
+npm test      # 172 tests
 ```
 
 - `POST /tools/<name>` with `{ caller_id, role, args }` calls a tool.
@@ -64,7 +64,7 @@ The data is messy on purpose, and most of my decisions come from it.
 - **Rescheduling** follows F017 and F016. The session must be `scheduled` and at least 12 hours away, and there's a limit of 3 per student per month. The new time:
   - must include a timezone offset (I won't assume one),
   - must be at least 12 hours from now,
-  - can't fall in the winter break or clash with the student's or the mentor's other sessions.
+  - can't fall in the winter break or clash with the student's other sessions. I don't check the mentor's calendar, because the data says nothing about mentor availability and I'd rather not refuse a time that may be fine.
 
   On top of the written policy, I made two assumptions of my own: sessions must sit between 08:00 and 21:00 IST, and can be moved at most 90 days ahead. Teens, their parents and their coach can all reschedule.
 - **Escalations** always go to the coach on record, never one passed in args. The reasons are `mentor_change`, `schedule`, `wellbeing`, `progress_concern`, `complaint`, `billing` and `other`.

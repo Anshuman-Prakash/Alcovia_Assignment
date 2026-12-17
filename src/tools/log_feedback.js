@@ -20,9 +20,9 @@ module.exports = {
       student_id: STUDENT_ID,
       text: {
         type: 'string',
-        minLength: 5,
+        minLength: 3,
         maxLength: 2000,
-        description: "The feedback in the user's own words (5-2000 characters).",
+        description: "The feedback in the user's own words (3-2000 characters).",
       },
     },
     required: ['text'],
